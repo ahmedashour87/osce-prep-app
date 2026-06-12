@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSCE Prep — UTS GCPP Interactive Workbook</title>
+<style>
+  :root{
+    --bg:#f2f5f9; --card:#ffffff; --ink:#16243a; --muted:#5b6b82; --line:#e3e9f1;
+    --accent:#0e7c7b; --accent-soft:#e0f2f1; --navy:#13263f;
+    --blue:#2563eb; --blue-soft:#e8efff;
+    --red:#c93b3b; --red-soft:#fdecec;
+    --amber:#b45309; --amber-soft:#fff3e0;
+    --green:#15803d; --green-soft:#e7f6ec;
+    --shadow:0 1px 3px rgba(22,36,58,.07),0 8px 24px rgba(22,36,58,.06);
+    --radius:14px;
+  }
+  [data-theme="dark"]{
+    --bg:#0f1722; --card:#18222f; --ink:#e8eef6; --muted:#93a4ba; --line:#273445;
+    --accent:#2dd4bf; --accent-soft:#11302e; --blue:#7aa5ff; --blue-soft:#1a2742;
+    --red:#f87171; --red-soft:#3a1d1d; --amber:#fbbf24; --amber-soft:#352a14;
+    --green:#4ade80; --green-soft:#15301f;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:15px}
+  /* ---------- layout ---------- */
+  .app{display:flex;min-height:100vh}
+  .sidebar{width:264px;background:var(--navy);color:#dce6f2;position:fixed;top:0;bottom:0;left:0;overflow-y:auto;padding:18px 14px 90px;z-index:40;transition:transform .25s}
+  .sidebar::-webkit-scrollbar{width:8px}.sidebar::-webkit-scrollbar-thumb{background:#2c425f;border-radius:4px}
+  .brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px}
+  .brand .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#14b8a6,#0e7490);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+  .brand h1{font-size:15px;line-height:1.25}
+  .brand small{color:#8fa3bd;font-weight:400;font-size:11.5px;display:block}
+  .navgroup{font-size:10.5px;text-transform:uppercase;letter-spacing:.12em;color:#7c92ae;margin:16px 8px 6px}
+  .navlink{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;color:#c4d2e3;font-size:13.5px;padding:8px 10px;border-radius:9px;cursor:pointer;font-family:inherit;transition:background .15s}
+  .navlink:hover{background:rgba(255,255,255,.07)}
+  .navlink.active{background:rgba(45,212,191,.16);color:#5eead4;font-weight:600}
+  .navlink .ic{width:20px;text-align:center;flex-shrink:0}
+  .navlink .pct{margin-left:auto;font-size:10.5px;color:#7c92ae}
+  .main{flex:1;margin-left:264px;padding:26px clamp(18px,4vw,46px) 120px;max-width:1180px}
+  .topbar{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+  .topbar h2{font-size:23px;flex:1;min-width:200px}
+  .iconbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 13px;cursor:pointer;font-size:13px;font-family:inherit;box-shadow:var(--shadow)}
+  .iconbtn:hover{border-color:var(--accent)}
+  .menubtn{display:none}
+  /* ---------- components ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:18px}
+  .card h3{font-size:16.5px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .card h4{font-size:14px;margin:14px 0 8px;color:var(--accent)}
+  .lead{color:var(--muted);font-size:14px;margin-bottom:18px;max-width:760px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:8px 10px;border-bottom:2px solid var(--line)}
+  td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:last-child td{border-bottom:0}
+  td:first-child{font-weight:600;white-space:normal}
+  .badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11.5px;font-weight:600}
+  .b-red{background:var(--red-soft);color:var(--red)} .b-green{background:var(--green-soft);color:var(--green)}
+  .b-amber{background:var(--amber-soft);color:var(--amber)} .b-blue{background:var(--blue-soft);color:var(--blue)}
+  .b-teal{background:var(--accent-soft);color:var(--accent)}
+  .flagbox{border-left:4px solid var(--red);background:var(--red-soft);border-radius:0 10px 10px 0;padding:12px 14px;font-size:13.5px;margin-top:10px}
+  .flagbox b{color:var(--red)}
+  .tipbox{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:12px 14px;font-size:13.5px;margin-top:10px}
+  /* checklist */
+  .ckitem{display:flex;gap:11px;align-items:flex-start;padding:9px 10px;border-radius:10px;cursor:pointer;transition:background .15s}
+  .ckitem:hover{background:var(--bg)}
+  .ckitem input{margin-top:3px;width:17px;height:17px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+  .ckitem.done span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(120,140,160,.5)}
+  .progresswrap{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+  .progressbar{height:100%;background:linear-gradient(90deg,#14b8a6,#0ea5e9);border-radius:99px;transition:width .35s}
+  /* accordion */
+  .acc{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden;background:var(--card)}
+  .acc-head{width:100%;display:flex;align-items:center;gap:10px;padding:13px 16px;background:none;border:0;cursor:pointer;font-family:inherit;font-size:14.5px;font-weight:600;color:var(--ink);text-align:left}
+  .acc-head .chev{margin-left:auto;transition:transform .2s;color:var(--muted)}
+  .acc.open .chev{transform:rotate(90deg)}
+  .acc-body{display:none;padding:2px 18px 16px;font-size:13.5px}
+  .acc.open .acc-body{display:block}
+  /* flashcards */
+  .fcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:14px}
+  .fc{perspective:1100px;height:320px;cursor:pointer}
+  .fc-inner{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+  .fc.flipped .fc-inner{transform:rotateY(180deg)}
+  .fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:16px;overflow-y:auto;border:1px solid var(--line);box-shadow:var(--shadow)}
+  .fc-front{background:var(--card)}
+  .fc-back{background:var(--navy);color:#dde7f3;transform:rotateY(180deg)}
+  .fc-face::-webkit-scrollbar{width:6px}.fc-face::-webkit-scrollbar-thumb{background:rgba(128,148,170,.4);border-radius:3px}
+  .fc h4{font-size:15px;color:var(--ink);margin-bottom:8px}
+  .fc-back h4{color:#5eead4}
+  .fc .hint{position:absolute;bottom:8px;right:12px;font-size:10.5px;color:var(--muted)}
+  .fc-back .hint{color:#8fa3bd}
+  .fc small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin:9px 0 3px;font-weight:700}
+  .fc-back small{color:#5eead4}
+  .fc p{font-size:12.8px;line-height:1.45}
+  /* mock scoring */
+  .domain{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+  .domain:last-of-type{border-bottom:0}
+  .seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{border:0;background:var(--card);color:var(--muted);padding:5px 14px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:0}
+  .seg button.sel0{background:var(--red);color:#fff}
+  .seg button.sel1{background:var(--amber);color:#fff}
+  .seg button.sel2{background:var(--green);color:#fff}
+  .verdict{font-size:15px;font-weight:700;padding:10px 14px;border-radius:10px;margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .safetymiss{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:12px;cursor:pointer;color:var(--red);font-weight:600}
+  .safetymiss input{accent-color:var(--red);width:16px;height:16px}
+  /* timer */
+  .timerfab{position:fixed;bottom:22px;right:22px;z-index:60;background:linear-gradient(135deg,#0d9488,#0e7490);color:#fff;border:0;border-radius:99px;padding:14px 22px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(13,148,136,.45);font-family:inherit;display:flex;align-items:center;gap:9px}
+  .timerpanel{position:fixed;bottom:86px;right:22px;z-index:60;width:330px;max-width:calc(100vw - 32px);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,.25);padding:20px;display:none}
+  .timerpanel.open{display:block}
+  .timerdisplay{font-size:52px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em;margin:4px 0 2px}
+  .timerphase{text-align:center;font-size:13px;font-weight:600;color:var(--accent);min-height:20px;margin-bottom:10px}
+  .timerbtns{display:flex;gap:8px;justify-content:center}
+  .tbtn{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 0;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit}
+  .tbtn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .phasetrack{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:12px 0 6px;border:1px solid var(--line)}
+  .phasetrack div{height:100%}
+  .phaselegend{font-size:10.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;margin-bottom:8px}
+  .phaselegend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px}
+  .timerwarn{color:var(--red)!important}
+  /* dashboard */
+  .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow)}
+  .stat .n{font-size:26px;font-weight:800}
+  .stat .l{font-size:12px;color:var(--muted)}
+  .stationcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s,border-color .15s}
+  .stationcard:hover{transform:translateY(-3px);border-color:var(--accent)}
+  .stationcard .ic{font-size:25px}
+  .stationcard h4{font-size:14.5px;margin:8px 0 3px}
+  .stationcard p{font-size:12.5px;color:var(--muted)}
+  textarea.soap{width:100%;min-height:74px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13.5px;background:var(--bg);color:var(--ink);resize:vertical}
+  textarea.soap:focus{outline:2px solid var(--accent);border-color:transparent}
+  .timeline{position:relative;padding-left:26px}
+  .timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;background:var(--line);border-radius:2px}
+  .tl-item{position:relative;padding:0 0 16px}
+  .tl-item::before{content:"";position:absolute;left:-24px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--accent);border:3px solid var(--card);box-shadow:0 0 0 2px var(--accent)}
+  .tl-item b{display:block;font-size:13px;color:var(--accent)}
+  .pill{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 11px;font-size:12px;margin:2px 3px 2px 0;color:var(--muted)}
+  @media (max-width:900px){
+    .sidebar{transform:translateX(-100%)}
+    .sidebar.open{transform:translateX(0)}
+    .main{margin-left:0;padding-top:16px}
+    .menubtn{display:inline-block}
+  }
+  ::selection{background:rgba(20,184,166,.25)}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main">
+    <div class="topbar">
+      <button class="iconbtn menubtn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <h2 id="pagetitle"></h2>
+      <button class="iconbtn" id="themebtn" title="Toggle theme">🌓</button>
+      <button class="iconbtn" id="resetbtn" title="Reset all saved progress">↺ Reset progress</button>
+    </div>
+    <div id="content"></div>
+  </main>
+</div>
+
+<button class="timerfab" id="timerfab">⏱ <span id="fabtime">10:00</span></button>
+<div class="timerpanel" id="timerpanel">
+  <div style="font-weight:700;font-size:14px;margin-bottom:2px">Station timer — 10 minutes</div>
+  <div style="font-size:12px;color:var(--muted)">Every station is must-pass and strictly timed.</div>
+  <div class="timerdisplay" id="timerdisplay">10:00</div>
+  <div class="timerphase" id="timerphase">Ready — press Start</div>
+  <div class="phasetrack">
+    <div style="flex:1;background:#14b8a6"></div><div style="flex:2;background:#0ea5e9"></div>
+    <div style="flex:4;background:#6366f1"></div><div style="flex:1;background:#f59e0b"></div>
+    <div style="flex:2;background:#ef4444"></div>
+  </div>
+  <div class="phaselegend">
+    <span><i style="background:#14b8a6"></i>0–1 Open</span><span><i style="background:#0ea5e9"></i>1–3 Story</span>
+    <span><i style="background:#6366f1"></i>3–7 Focused Hx</span><span><i style="background:#f59e0b"></i>7–8 Vitals</span>
+    <span><i style="background:#ef4444"></i>8–10 Close</span>
+  </div>
+  <div class="timerbtns">
+    <button class="tbtn primary" id="timerstart">Start</button>
+    <button class="tbtn" id="timerreset">Reset</button>
+  </div>
+</div>
+
+<script>
+/* =================== state =================== */
+const store = {
+  get(){ try{return JSON.parse(localStorage.getItem('osceV2')||'{}')}catch(e){return{}} },
+  set(s){ localStorage.setItem('osceV2', JSON.stringify(s)) },
+  patch(fn){ const s=this.get(); fn(s); this.set(s); }
+};
+function getCheck(id){ return !!(store.get().checks||{})[id] }
+function setCheck(id,v){ store.patch(s=>{ s.checks=s.checks||{}; if(v)s.checks[id]=1; else delete s.checks[id]; }) }
+
+/* =================== content data =================== */
+const RUBRIC = [
+ ["Structure","Open, assess, interpret, plan, safety-net, document. Keep the station moving."],
+ ["Safety","Identify red/orange flags early. If unsafe, stop routine workflow and escalate."],
+ ["Technique","For physical/procedural stations, verbalise what you are doing and why."],
+ ["Reasoning","Link findings to severity, differential diagnosis, prescribing threshold, or referral threshold."],
+ ["Person-centred care","Ask what matters, check barriers, avoid assumptions, and use teach-back."],
+ ["Documentation","Record consent, assessment, red flags checked, decision rationale, advice, follow-up, and handover."]
+];
+const OPENING = [
+ "Clean hands and equipment first.",
+ "Hello, my name is [name]. I am the pharmacist / prescribing pharmacist today.",
+ "Confirm full name and date of birth (+ address or phone for documentation).",
+ "We are in a private space — consent for focused questions and, if needed, examination/procedure.",
+ "Offer a support person, interpreter, chaperone, Aboriginal Health Worker, or other support.",
+ "Screen immediate safety: severe pain, short of breath, dizzy, bleeding heavily, very unwell?"
+];
+const CLOSING = [
+ "Summarise the key history, findings, and patient priority.",
+ "State the working assessment and main differentials in plain language.",
+ "Explain the management, no-supply decision, referral, or procedure plan — and why it is safest.",
+ "Teach-back: 'Just so I know I explained that clearly, can you tell me what you will do if symptoms worsen?'",
+ "Specific safety-netting: symptoms needing urgent care, who to contact, review timeframe.",
+ "Document consent, vitals/findings, red flags checked, plan, counselling, referral/handover, follow-up."
+];
+const VITALS = [
+ ["Blood pressure","Explain reason, seat/rest where possible, correct cuff, arm supported at heart level, record arm/position. Repeat if elevated or inconsistent."],
+ ["Heart rate","Measure manually or by validated device. Note rate and regularity. Recheck unexpected results and link to symptoms."],
+ ["BMI / waist","Ask permission, explain relevance without weight stigma, measure height/weight or waist only where clinically required."],
+ ["Escalation logic","Very high BP, symptomatic hypotension, irregular tachycardia, symptomatic bradycardia, fever/systemic illness, hypoxia, or severe pain lowers the threshold for urgent review."]
+];
+const RHYTHM = [
+ ["0–1 min","Open, confirm identity, privacy, consent, support person/interpreter, preferred name, immediate safety."],
+ ["1–3 min","Let the patient tell the story. Ask ideas, concerns, expectations, context, and what matters today."],
+ ["3–7 min","Focused topic history, medicine/allergy screen, pregnancy/reproductive screen where relevant, risk factors and red/orange flags."],
+ ["7–8 min","Vitals or measurements required for the topic. Check barriers and cultural/family/community considerations."],
+ ["8–10 min","Summarise, share working assessment, agree next step, teach-back, safety-net, documentation/handover."]
+];
+const CULTURAL = [
+ "Ask identity respectfully and do not assume. Use the patient's chosen words for identity, family, community, and Country if they choose to share.",
+ "Use yarning-style communication: start with rapport, listen to the patient's story, then move into focused clinical questions.",
+ "Ask permission before sensitive questions and explain why each question matters clinically.",
+ "Offer support from family, kin, Aboriginal Health Worker, interpreter, or culturally appropriate support.",
+ "Check whether previous healthcare experiences, cost, transport, privacy, gender, cultural obligations, or family responsibilities affect the plan.",
+ "Avoid 'Do you understand?' — use teach-back and make it your responsibility to explain clearly."
+];
+const HXMODULES = [
+ {name:"Contraception initiation", icon:"💊",
+  must:"LMP, pregnancy possibility, unprotected sex, emergency contraception need, bleeding pattern, prior methods, preference, adherence, STI risk, reproductive coercion, privacy, BP/BMI/smoking, migraine with aura, VTE/stroke/MI/liver/breast cancer history, medicines including enzyme inducers.",
+  flags:"Pregnancy uncertainty, unexplained bleeding, severe pelvic pain, migraine with aura, VTE/stroke/MI history, severe liver disease, breast cancer, uncontrolled hypertension, smoking age 35+, reproductive coercion or sexual violence, UKMEC 3/4 condition.",
+  open:"I would like to understand what you want from contraception and what matters to you before we talk options. Is it okay if I ask some personal questions about periods, pregnancy risk, medical history and safety?",
+  close:"Summarise preferred method and eligibility. Explain whether initiation is safe today or referral is safer. Give condom/STI advice, routine screening advice, follow-up and specific urgent symptoms."},
+ {name:"Impetigo", icon:"🦠",
+  must:"Onset, spread, lesion appearance, itch/pain, fever, contacts, school/sport, household crowding, eczema/scabies/broken skin, previous episodes, treatments tried, allergies, diabetes/immunocompromise, hygiene/exclusion needs.",
+  flags:"Systemic illness, rapidly spreading infection, cellulitis, bullous/widespread/ecthyma, high-risk patient, recurrent/failure of initial treatment, possible non-accidental injury, poor ability to self-care.",
+  open:"Tell me the story of the rash from when you first noticed it. I will ask about spread, contacts and signs of deeper infection so we can decide if pharmacy treatment is safe.",
+  close:"Explain likely contagious skin infection versus alternatives. Cover hygiene, exclusion, linen/towel separation, treatment or referral threshold, and worsening signs such as fever, spreading redness, pain or swelling."},
+ {name:"Acne", icon:"🧴",
+  must:"Age of onset, distribution, lesion types, scarring, pain, skin-care/cosmetics, prior therapy and adherence, psychosocial impact, pregnancy/plans, PCOS symptoms, hirsutism, irregular periods, acne-triggering medicines.",
+  flags:"Severe cystic/scarring acne, major quality-of-life impact, pregnancy/planning pregnancy, PCOS/androgenisation signs, medication-induced acne, unclear diagnosis, poor response to optimal therapy.",
+  open:"I want to understand the type of acne, what you have tried, and how it is affecting you. Acne treatment usually takes weeks, so we should make a plan you can actually follow.",
+  close:"State severity. Explain skin-care basics, realistic timeframe, protocol options, pregnancy cautions, and referral for severe scarring, major distress, PCOS signs or treatment failure."},
+ {name:"Smoking cessation", icon:"🚭",
+  must:"5As: Ask, Advise, Assess, Assist, Arrange. Cigarettes/day, time to first cigarette, triggers, withdrawal, prior quit attempts, supports, motivation/confidence, pregnancy/lactation, mental health, substance use, interacting medicines affected by stopping smoking.",
+  flags:"Pregnancy, unstable mental illness or substance use needing extra support, complex chronic disease, interacting medicines needing dose review, inadequate response to therapy, vaping cessation needing current pathway.",
+  open:"Would it be okay to talk about smoking and what kind of support would be useful? I will not judge where you are up to; my role is to help make the next step safer and easier.",
+  close:"Reflect readiness. Offer behavioural support and protocol-appropriate pharmacotherapy or referral. Arrange follow-up, discuss withdrawal/relapse plan, and document medicines that may need review."}
+];
+const PHYSSEQ = [
+ "Hand hygiene, clean equipment, introduce, confirm identity and consent.",
+ "Explain the examination, ask about pain, offer chaperone when appropriate, expose only what is needed.",
+ "Position correctly and compare sides where relevant.",
+ "Inspect before touching. Palpate gently and observe the patient's face for discomfort.",
+ "Verbalise normal and abnormal findings, then interpret clinical significance.",
+ "Re-cover/reposition the patient, clean equipment, thank the patient, document findings and vitals."
+];
+const EXAMS = [
+ {name:"Derm inspection + palpation", icon:"🔍",
+  act:"Inspect distribution, symmetry, colour, morphology, size, borders, scale/crust/discharge, localised vs generalised pattern. Use ABCDE for pigmented lesions. Palpate temperature, texture, tenderness, induration, fluctuance, blanching and regional nodes if relevant.",
+  esc:"Rapid spread, necrosis, non-blanching rash, severe pain, cellulitis/systemic features, abscess, suspicious pigmented lesion, immunocompromise.",
+  model:"I will inspect first without touching, then palpate with gloves if needed. I am looking at site, distribution, shape, colour, borders, surface change, discharge/crusting and whether it is localised, generalised or dermatomal. I will measure/describe the lesion, then palpate for warmth, tenderness, induration, fluctuance and blanching. I would check ABCDE for pigmented lesions and regional nodes if infection is suspected."},
+ {name:"Nose, mouth + throat", icon:"👄",
+  act:"Nose: external structure, patency, mucosa, turbinates, discharge, septum. Mouth: lips, mucosa, hydration, teeth/gums, tongue, palate. Throat: tonsils, uvula, exudate, soft palate movement, cervical nodes.",
+  esc:"Airway concern, drooling, stridor, severe dysphagia, facial swelling, peritonsillar abscess signs, high fever/systemic illness, immunocompromise.",
+  model:"I will inspect the external nose and nasal mucosa/turbinates/discharge, then inspect lips, oral mucosa, hydration, teeth/gums, tongue, palate, tonsils, uvula and exudate using a light and tongue depressor. I would ask the patient to say 'ah' to assess palate/uvula movement and palpate cervical nodes if relevant."},
+ {name:"Thyroid + neck ROM", icon:"🦋",
+  act:"Inspect neck at rest and swallowing. Palpate thyroid isthmus/lobes from behind or front, noting size, nodules, tenderness, consistency, movement. Palpate cervical nodes. Assess active flexion, extension, rotation and lateral flexion.",
+  esc:"Compressive symptoms, hoarseness, hard/fixed nodule, cervical lymphadenopathy, marked tremor/tachycardia, severe neck stiffness, trauma.",
+  model:"I will inspect the anterior neck at rest and while swallowing, then palpate the thyroid isthmus and lobes, noting size, nodules, tenderness, consistency and movement with swallowing. I will check cervical nodes, then active neck flexion, extension, rotation and lateral flexion, stopping if pain or neurological symptoms occur."},
+ {name:"Abdominal inspection + palpation", icon:"🫃",
+  act:"Supine, knees flexed if possible. Inspect contour, scars, distension, bruising, hernia, pulsation. Ask pain site. Light palpation all quadrants, tender area last; note guarding, masses, organomegaly if within scope. Auscultate/percuss only if requested or within station scope.",
+  esc:"Severe/localised worsening pain, guarding/rigidity/rebound, GI bleed, persistent vomiting, distension, fever/systemic illness, pregnancy complication, pulsatile mass.",
+  model:"I will position supine, knees slightly flexed, ask where pain is and inspect first for scars, distension, bruising, asymmetry, hernia and pulsation. I will lightly palpate all quadrants starting away from pain, watching the patient's face, then comment on guarding, rigidity, rebound concern, mass or organomegaly if assessed."},
+ {name:"MSK lower back ROM + palpation", icon:"🦴",
+  act:"Inspect gait/posture. Palpate lumbar spinous processes, paraspinals and SI region. Active ROM: flexion, extension, side bend and rotation. Ask about leg pain, weakness, numbness and function.",
+  esc:"Trauma, cancer history, fever, unexplained weight loss, immunosuppression, steroid use, saddle anaesthesia, bladder/bowel dysfunction, progressive neurological deficit.",
+  model:"I will inspect gait and posture, palpate lumbar spinous processes, paraspinal muscles and SI region, then ask for active flexion, extension, side bend and rotation. I will ask about leg pain, weakness, numbness, saddle symptoms and bladder/bowel changes because these change urgency."},
+ {name:"Ear exam with otoscope", icon:"👂",
+  act:"Inspect pinna, canal opening, mastoid. Check tragus/pinna tenderness. Choose correct speculum. Adult pinna up/back. Hold otoscope like a pen and brace on cheek. Inspect canal then TM: colour, cone of light, landmarks, bulging, retraction, perforation, discharge/wax.",
+  esc:"Mastoid swelling/tenderness, facial palsy, severe pain, complete occlusion, TM perforation, trauma, diabetes/immunocompromise, systemic symptoms.",
+  model:"I will inspect pinna, canal opening and mastoid, check tragus/pinna tenderness, choose the correct speculum, pull adult pinna up and back, brace my hand on the cheek and gently inspect canal and TM. I will identify wax/discharge/oedema and TM landmarks, colour, cone of light, bulging, retraction or perforation."},
+ {name:"CVD lower limbs", icon:"🦵",
+  act:"Inspect colour, hair/nails, ulcers, varicosities, oedema, symmetry. Palpate temperature from toes upward, capillary refill, pitting oedema, dorsalis pedis and posterior tibial pulses if trained. Compare both sides.",
+  esc:"Acute limb ischaemia, unilateral swelling/calf pain, suspected DVT, cellulitis/systemic infection, diabetic foot ulcer, absent pulses with symptoms.",
+  model:"I will inspect both legs for colour, hair, nails, ulcers, varicosities, oedema and symmetry. I will palpate temperature and capillary refill, assess pitting oedema, then compare dorsalis pedis and posterior tibial pulses if within station scope."}
+];
+const SAYEND = "My key findings are: [positive findings]. Important negatives are: [negative findings]. These suggest [interpretation]. Red flags I would act on are [specific red flags].";
+const DDXSTRUCT = [
+ "Problem representation: age/context + key symptoms/signs + severity/time course.",
+ "Most likely diagnosis and why.",
+ "Two important differentials and what would support/refute them.",
+ "Red/orange flags checked and whether this is within scope.",
+ "Management plan: non-pharmacological, pharmacological if allowed, referral if needed.",
+ "Follow-up and safety-net: timeframe plus exact triggers for urgent care."
+];
+const ILLNESS = [
+ {name:"AOM / AOE", icon:"👂",
+  pat:"AOM: middle-ear pain, fever, bulging/erythematous TM, loss of landmarks. AOE: canal pain, tragus/pinna tenderness, oedematous canal/discharge, TM often normal if visible.",
+  ddx:"Dental/TMJ pain, foreign body, mastoiditis, otitis media with effusion.",
+  flags:"Mastoid tenderness, facial palsy, meningism, severe systemic illness, immunocompromise, diabetes, trauma, suspected TM perforation with unsafe drops.",
+  mgmt:"Analgesia, ear care advice, protocol-directed antibiotic/drop decisions, avoid ototoxic drops if TM perforation risk, review if no improvement or worsening.",
+  model:"This is most consistent with [AOM/AOE] because of [ear pain pattern, canal/TM findings, fever or tragus/pinna tenderness]. Differentials include dental/TMJ pain, foreign body and mastoiditis. I would check mastoid tenderness, facial weakness, meningism, systemic illness, diabetes/immunocompromise and TM perforation risk. Management is analgesia and ear care, with protocol-directed antibiotic/drop decisions only if criteria are met, and urgent referral if red flags are present."},
+ {name:"Contraception initiation", icon:"💊",
+  pat:"Need for initiation/resupply, pregnancy risk, LMP, BP/BMI/smoking, UKMEC risk factors, preference and adherence barriers.",
+  ddx:"Pregnancy, STI/cervicitis, abnormal bleeding, reproductive coercion.",
+  flags:"Pregnancy uncertainty, unexplained bleeding, migraine with aura, VTE/stroke/MI, uncontrolled hypertension, breast cancer, severe liver disease, smoking age 35+, coercion/violence.",
+  mgmt:"Shared decision-making, protocol-based eligibility, emergency contraception if indicated, condom/STI advice, routine screening, clear follow-up.",
+  model:"The issue is contraception initiation/resupply with pregnancy and cardiovascular risk needing exclusion. Differentials/problems include pregnancy, abnormal bleeding, STI/cervicitis and reproductive coercion. I would check LMP, unprotected sex, BP, migraine with aura, VTE/stroke/MI, smoking age 35+, liver/breast cancer history and interacting medicines. If eligible, I would use shared decision-making and protocol supply; if not, refer and safety-net."},
+ {name:"Acne", icon:"🧴",
+  pat:"Comedones, papules/pustules, nodules/cysts, distribution on face/chest/back, severity and psychosocial impact.",
+  ddx:"Rosacea, folliculitis, perioral dermatitis, medication-induced acne, PCOS-associated acne.",
+  flags:"Severe cystic/scarring acne, major distress, pregnancy/planning pregnancy, androgenisation/PCOS, unclear diagnosis, therapy failure.",
+  mgmt:"Skin-care advice, realistic timeframe, topical options per protocol, avoid antibiotic monotherapy, refer severe/scarring or complex cases.",
+  model:"The presentation is [mild/moderate/severe] acne based on lesion type, distribution and scarring risk. Differentials include rosacea, folliculitis, perioral dermatitis, medication-induced acne and PCOS-related acne. I would screen pregnancy, severe scarring, mental health impact and androgenisation. Management is skin-care advice, realistic timeframe and protocol therapy; severe/scarring or complex cases need referral."},
+ {name:"Shingles", icon:"⚡",
+  pat:"Unilateral dermatomal pain/rash, vesicles, does not cross midline, prodromal burning/allodynia.",
+  ddx:"HSV, impetigo, contact dermatitis, cellulitis.",
+  flags:"Eye involvement/Hutchinson sign, facial palsy/ear involvement, immunocompromise, disseminated rash, severe uncontrolled pain, pregnancy/neonate risk.",
+  mgmt:"Antiviral eligibility per protocol/time window, analgesia, infection-control advice, renal/dose checks, urgent referral for eye/neurological/high-risk cases.",
+  model:"This is likely shingles because of unilateral dermatomal vesicular rash with neuropathic pain and no midline crossing. Differentials include HSV, impetigo, contact dermatitis and cellulitis. I would check eye involvement, Hutchinson sign, facial palsy, ear involvement, immunocompromise, disseminated rash and pregnancy/neonate risk. Management depends on antiviral eligibility/time window, analgesia and urgent referral for eye/neuro/high-risk features."},
+ {name:"Impetigo", icon:"🦠",
+  pat:"Honey-coloured crusts, bullae or erosions, often around nose/mouth or broken skin, contagious contact history.",
+  ddx:"Herpes, eczema flare, scabies, cellulitis, fungal infection.",
+  flags:"Systemic illness, cellulitis, widespread/bullous/ecthyma, recurrent infection, immunocompromise, Aboriginal/Torres Strait Islander high-risk context with complications risk, failure of treatment.",
+  mgmt:"Hygiene, exclusion advice, topical/oral therapy according to extent and protocol, manage contacts/environment, refer high-risk or complicated cases.",
+  model:"This is likely impetigo because of honey-coloured crusting/bullae on a contagious skin presentation. Differentials include herpes, eczema flare, scabies, cellulitis and fungal infection. I would check systemic illness, cellulitis, widespread/bullous disease, recurrent infection, immunocompromise and complications risk. Management includes hygiene/exclusion advice and protocol therapy by extent, with referral for complicated or high-risk cases."},
+ {name:"Rhinitis", icon:"🤧",
+  pat:"Sneezing, itch, rhinorrhoea, congestion; allergic signs such as pale/boggy mucosa, clear discharge, seasonal/perennial triggers.",
+  ddx:"Viral URTI, sinusitis, non-allergic rhinitis, medication rhinitis, foreign body.",
+  flags:"Unilateral foul discharge, severe facial pain/swelling, recurrent epistaxis, systemic illness, asthma instability, suspected anaphylaxis, persistent unilateral symptoms.",
+  mgmt:"Allergen avoidance, saline, intranasal corticosteroid technique, non-sedating antihistamine if appropriate, follow-up if poor control.",
+  model:"The pattern suggests allergic/non-allergic rhinitis depending on triggers, itch/sneezing and mucosal findings. Differentials include viral URTI, sinusitis, medication rhinitis and foreign body. I would check unilateral foul discharge, severe facial pain/swelling, recurrent epistaxis, asthma instability and systemic illness. Management includes trigger control, saline, correct intranasal corticosteroid technique or antihistamine where appropriate, with review."},
+ {name:"Nausea / vomiting", icon:"🤢",
+  pat:"Onset, frequency, hydration, fever, abdominal pain, pregnancy, medicines, food/travel exposure, neuro symptoms.",
+  ddx:"Gastroenteritis, pregnancy, medication adverse effect, migraine, obstruction, intracranial cause.",
+  flags:"Severe dehydration, blood/bile vomit, severe abdominal pain, meningism, severe headache/neuro deficit, pregnancy concerns, infants/elderly/high-risk, persistent vomiting.",
+  mgmt:"Oral rehydration, dietary advice, short-term symptom management only if within protocol, refer red flags and persistent/worsening cases.",
+  model:"This is acute nausea/vomiting with hydration and red flags determining scope. Differentials include gastroenteritis, pregnancy, medicine adverse effect, migraine, obstruction and intracranial causes. I would check dehydration, blood/bile vomit, severe abdominal pain, neuro symptoms, pregnancy and high-risk patient factors. Management is oral rehydration and short-term symptom care only if safe, with referral for red flags or persistence."},
+ {name:"GORD", icon:"🔥",
+  pat:"Heartburn/regurgitation, post-meal/lying triggers, response to antacids, no alarm features.",
+  ddx:"Cardiac chest pain, peptic ulcer disease, biliary disease, medication oesophagitis.",
+  flags:"Chest pain suggestive of cardiac cause, dysphagia/odynophagia, GI bleeding, unexplained weight loss, persistent vomiting, anaemia, new symptoms older age, severe/progressive symptoms.",
+  mgmt:"Lifestyle advice, short course acid suppression per protocol, review timeframe, refer alarm features or recurrent/persistent symptoms.",
+  model:"This sounds like uncomplicated GORD if heartburn/regurgitation is meal or lying related and no alarm features are present. Differentials include cardiac chest pain, peptic ulcer disease, biliary disease and medication oesophagitis. I would check cardiac symptoms, dysphagia, odynophagia, GI bleeding, weight loss, anaemia and persistent vomiting. Management is lifestyle advice and protocol acid suppression with review; alarm features require referral."}
+];
+const WOUNDPROC = [
+ "Prepare area, PPE, hand hygiene, clean field, equipment, waste and sharps plan if relevant.",
+ "Confirm identity, allergies to antiseptic/dressings/adhesives/latex, pain, consent, tetanus status, diabetes/immunocompromise/anticoagulants.",
+ "Assess mechanism, time since injury, contamination, bite/water exposure, depth, bleeding, neurovascular status, function, and systemic symptoms.",
+ "Use TIME: Tissue, Infection/inflammation, Moisture, Edge. State wound type and referral risk.",
+ "Cleanse with appropriate solution, remove loose debris only if within skill/scope, avoid harmful trauma, select dressing for wound goals.",
+ "Give care instructions, dressing change plan, tetanus/antibiotic/referral considerations, review timeframe and safety-net.",
+ "Document wound description, measurements, photo consent if used, procedure, dressing, advice, referral, follow-up."
+];
+const WOUNDS = [
+ ["Immersion wound","Ask fresh/salt/dirty water, duration submerged, delayed presentation, marine/soil contamination, tetanus status.","Lower threshold for referral if deep, contaminated, puncture, immunocompromised, spreading infection, or high-risk water exposure."],
+ ["Infected wound","Look for erythema, warmth, swelling, pain, purulence, odour, lymphangitis, fever, impaired function.","Refer systemic illness, rapidly spreading cellulitis, abscess needing drainage, diabetes/immunocompromise, severe pain or failure of initial care."],
+ ["Contaminated wound","Identify dirt, gravel, glass, metal, farm/soil exposure, delayed cleaning, foreign body sensation.","Refer retained foreign body, deep contamination, puncture, tendon/joint involvement, neurovascular compromise."],
+ ["Animal bite","Species, provoked/unprovoked, location, depth, crush/puncture, time, rabies/travel risk if relevant, tetanus, immunocompromise.","Refer hand/face/genital bites, deep puncture/crush, cat bites, infection, immunocompromise, possible tendon/joint involvement, child safety concern."],
+ ["Traumatic wound + tetanus","Mechanism, time, contamination, depth, devitalised tissue, bleeding control, tetanus immunisation history.","Urgent referral for uncontrolled bleeding, neurovascular compromise, open fracture, tendon injury, deep/dirty wound needing closure/debridement, tetanus uncertainty in high-risk wound."]
+];
+const IMCHECK = [
+ "Check order/protocol: right patient, medicine, dose, route, site, time, indication, expiry, storage, reconstitution and compatibility.",
+ "Screen allergies, prior reaction, current illness, pregnancy/lactation where relevant, anticoagulants/bleeding risk, immunocompromise, and medicine-specific contraindications.",
+ "Explain benefits, risks, expected effects, alternatives, aftercare, and obtain consent.",
+ "Prepare equipment, hand hygiene, aseptic non-touch technique, appropriate needle/syringe and site based on medicine, volume, patient age/body habitus and protocol.",
+ "Position patient, expose site, inspect skin, landmark clearly, clean skin if required by protocol and let dry.",
+ "Administer with stable technique, do not recap, activate safety device if present, dispose immediately into sharps container.",
+ "Monitor for immediate adverse reaction, give aftercare and warning signs, arrange follow-up or next dose if relevant.",
+ "Document medicine, batch/expiry if required, dose, route, site, time, consent, counselling, adverse events, and follow-up/handover."
+];
+const IMMEDS = [
+ ["Depo / DMPA","Confirm pregnancy exclusion, timing since last injection, contraceptive counselling, bleeding changes, bone health discussion if relevant, STI protection advice, next dose window."],
+ ["Penicillins","Confirm allergy history carefully, prior anaphylaxis/rash timing, indication, reconstitution protocol, observation and anaphylaxis readiness."],
+ ["Cabotegravir","Confirm indication, dosing schedule, previous tolerability, interaction/contraindication checks, follow-up injection date."],
+ ["Ceftriaxone","Confirm allergy/beta-lactam history, indication, diluent/reconstitution and site protocol, concurrent treatment needs and follow-up testing where relevant."],
+ ["Phenothiazine","Confirm indication, sedation/EPS risk, interactions, driving advice, post-injection monitoring, escalation plan for adverse effects."],
+ ["Vitamin B12","Confirm indication/labs if provided, previous reaction, schedule, expected response and follow-up."],
+ ["Monoclonal antibody","Confirm product-specific protocol, cold-chain/storage, prior reaction, observation period, escalation pathway."]
+];
+const SOAP = [
+ ["S — Subjective","Presenting concern, onset, severity, patient priority, relevant history, medicines/allergies, pregnancy/lactation where relevant, social/access/cultural factors."],
+ ["O — Objective","Vitals, examination findings, measurements, tests/results supplied, red/orange flags checked and negative findings that matter."],
+ ["A — Assessment","Working diagnosis/problem representation, differential diagnoses, severity/risk, scope/eligibility decision, reason for prescribing or not prescribing."],
+ ["P — Plan","Treatment or non-medicine plan, counselling, referral/handover, follow-up timeframe, safety-net instructions, documentation shared with GP/records."],
+ ["Governance extras","Consent, privacy/data-sharing, protocol used, medicine details/batch where relevant, adverse event plan, patient understanding/teach-back."]
+];
+const DOCTOPICS = [
+ ["Travel health","Itinerary, dates, destinations, activities, accommodation, vaccine history, contraindications, risk assessment, vaccine/non-vaccine advice, malaria/traveller's diarrhoea prevention if relevant, resources provided."],
+ ["OC resupply","Current pill, adherence/missed pills, BP, BMI/smoking, migraine/VTE/stroke/MI/liver/breast cancer screen, pregnancy risk, STI advice, reproductive coercion/privacy, eligibility decision, supply and follow-up."],
+ ["UTI","Symptoms, duration, red flags, pregnancy risk, fever/flank pain, recurrent UTI, renal/urological risk, urinalysis if used, eligibility, antibiotic/no-antibiotic rationale, hydration/analgesia, review if not improving."],
+ ["MSK pain","Mechanism, duration, pain/function, red flags, neuro symptoms, exam findings, medicine risks, non-pharm plan, analgesia/NSAID decision if appropriate, activity advice, review/referral triggers."]
+];
+const DOCEXAMPLES = [
+ ["Travel health","S: Travelling to [destinations] on [dates], activities include [activities], wants prevention advice. PMH/meds/allergies reviewed. O: Vitals if relevant; immunisation record checked; contraindications screened. A: Travel risks identified: [risks]. Eligible/not eligible for pharmacist-administered vaccines under protocol. P: Provided vaccine/non-vaccine advice, mosquito/food/water/insurance advice, resources, referral items, follow-up date, GP notification."],
+ ["OC resupply","S: Requests OC resupply. Current pill/adherence/missed pills reviewed. LMP and pregnancy risk assessed. Migraine, VTE/stroke/MI, smoking, liver/breast cancer, BP history and medicines checked. O: BP [ ], BMI [ ], red flags negative/positive. A: Eligible/not eligible for resupply because [rationale]. P: Supplied/referred, counselled missed pills, ACHES/red flags, STI/condom advice, follow-up and GP notification."],
+ ["UTI","S: Dysuria/frequency/urgency for [duration]. No/yes fever, flank pain, pregnancy, vaginal symptoms, recurrent UTI, renal/urological risk. Allergies/meds checked. O: Vitals [ ], urinalysis if used [ ], red flags checked. A: Uncomplicated UTI likely/not within protocol. P: Antibiotic/no-antibiotic rationale, hydration/analgesia advice, review in [timeframe], urgent care triggers, GP record sent."],
+ ["MSK pain","S: Acute MSK pain after [mechanism], duration [ ], function [ ], pain [ ], no/yes red flags. PMH/meds including anticoagulants, renal/GI/CVD risk checked. O: Vitals, inspection/ROM/palpation findings, neuro red flags checked. A: Likely mild acute MSK pain versus referral condition. P: Activity advice, non-pharm plan, analgesia/NSAID decision if appropriate, referral if red flags, review/safety-net documented."]
+];
+const MARKING = [
+ ["Station 1","History and cultural safety","Opens respectfully; offers support person/interpreter/AHW; asks patient priorities; uses open questions; explores cultural, privacy, access and family/community context; gathers topic-specific red flags; summarises and teach-backs.","Rushing into closed questions; assuming identity or beliefs; missing pregnancy/violence/safety questions; vague safety-netting."],
+ ["Stations 2/3","Focused physical assessment","Hand hygiene; consent; correct positioning/exposure; systematic inspection then palpation/equipment use; required vitals; states positive and negative findings; links findings to severity/red flags; preserves comfort/dignity.","Touching before explaining; missing vitals; poor landmarking; failing to interpret findings; overexposing patient; not cleaning equipment."],
+ ["Station 4","Differential diagnosis and management","Clear problem representation; likely diagnosis plus alternatives; red/orange flags; scope and eligibility; defensible management; when not to prescribe; follow-up and safety-netting.","Jumping to a medicine; no differential; no red flags; no explanation for no-supply/referral; unsafe reassurance."],
+ ["Station 5","Wound care","Aseptic setup; consent/allergy/tetanus screen; wound mechanism and risk assessment; TIME/SAFE WOUND logic; appropriate cleansing/dressing; referral thresholds; aftercare and documentation.","Missing tetanus; poor infection control; treating a high-risk wound as minor; no neurovascular/function check; unclear dressing rationale."],
+ ["Station 6","IM injection","Rights of administration; allergy/contraindication screen; consent; correct site/landmarking; aseptic technique; sharps safety; post-injection monitoring; documentation.","Wrong site or no landmarking; recapping; no allergy screen; no adverse reaction plan; missing batch/route/site/time documentation."],
+ ["Station 7","Documentation","Uses SOAP+; records consent, vitals, eligibility, red flags, assessment, decision rationale, counselling, follow-up, safety-net and handover/GP notification.","Writing only a summary; missing red flags checked; no rationale; no follow-up timeframe; no record-sharing/consent note."]
+];
+const MOCKS = [
+ {t:"Station 1 · Contraception initiation with privacy concern", p:"Take a focused culturally safe history. Patient is worried family may find out. Expected: consent, privacy, support options, LMP/pregnancy risk, BP/smoking/migraine/VTE screen, coercion screen, shared plan."},
+ {t:"Station 1 · Impetigo in a First Nations child/family context", p:"Expected: rapport, household/contact context, skin findings, systemic/cellulitis screen, hygiene/exclusion advice, complications risk, culturally safe access plan."},
+ {t:"Stations 2/3 · Derm lesion examination", p:"Expected: consent, gloves/PPE if touching, distribution/morphology/ABCDE, palpation, vitals, interpretation and referral threshold."},
+ {t:"Stations 2/3 · Abdominal pain examination", p:"Expected: supine position, inspect, palpate away from pain, red flag interpretation, vitals, comfort and dignity."},
+ {t:"Stations 2/3 · Ear/otoscope examination", p:"Expected: external ear/mastoid, tragus/pinna tenderness, correct otoscope handling, canal/TM findings, red flags."},
+ {t:"Station 4 · Shingles diagnosis and management", p:"Expected: problem representation, dermatomal pattern, HSV/impetigo/cellulitis differentials, eye/neuro/immunocompromise red flags, antiviral eligibility and referral logic."},
+ {t:"Station 4 · Rhinitis versus sinusitis/URTI", p:"Expected: allergic/non-allergic pattern, triggers, red flags, technique counselling for intranasal steroid, follow-up."},
+ {t:"Station 5 · Animal bite wound", p:"Expected: bite species/location/depth/time, infection/tetanus/neurovascular screen, high-risk referral threshold, cleansing/dressing and documentation."},
+ {t:"Station 6 · DMPA injection", p:"Expected: pregnancy exclusion, timing, consent, contraindication screen, landmarking/asepsis/sharps, aftercare, next dose documentation."},
+ {t:"Station 7 · UTI documentation", p:"Expected: SOAP+, red flags checked, eligibility, antibiotic/no-antibiotic rationale, advice, review and GP notification."},
+ {t:"Station 7 · MSK pain documentation with red flags", p:"Expected: document trauma/neuro/red flags, no-supply/referral rationale, safety-net and handover."}
+];
+const DOMAINS = ["Opening / consent / privacy","Focused clinical content","Red flags / scope","Communication / teach-back","Plan / documentation"];
+const DECISIONS = [
+ ["Refer now","Severe systemic illness, airway/breathing/circulation concern, anaphylaxis, altered consciousness, new neurological deficit, sepsis signs, acute abdomen, severe uncontrolled pain, significant trauma, neurovascular compromise, safeguarding concern.","b-red"],
+ ["Treat only if protocol criteria met","Contraception, UTI, AOM/AOE, impetigo, rhinitis, acne, GORD, nausea/vomiting, wounds and injections where local protocol, eligibility, consent and documentation requirements are all satisfied.","b-amber"],
+ ["Treat and concurrently refer/review","Borderline cases where symptom relief or first aid is safe but diagnosis, severity, recurrent disease, high-risk comorbidity or failure of treatment requires GP/urgent care involvement.","b-blue"],
+ ["Usual care with follow-up","Low-risk presentation, red flags excluded, patient can self-care, understands plan, and has clear review timeframe and escalation triggers.","b-green"],
+ ["Document specifically","Consent, red flags asked and negative, objective findings/vitals, eligibility, protocol used, reason for prescribing/not prescribing, advice, follow-up, safety-net, handover.","b-teal"]
+];
+const RXPROMPT = [
+ "Is this within pharmacist prescribing/procedure scope and the OSCE scenario?",
+ "Does the patient meet inclusion criteria and have no exclusion criteria?",
+ "Have allergies, pregnancy/lactation, comorbidities, interacting medicines and prior reactions been checked?",
+ "Is the diagnosis/severity sufficiently certain, or is referral safer?",
+ "What non-medicine care, education, monitoring and follow-up are required?",
+ "What exactly will the patient do if symptoms worsen or do not improve?",
+ "What must be documented and shared with the GP/record system?"
+];
+const MISTAKES = [
+ ["Running out of time","Use signposting: 'I will focus on the safety questions now, then summarise the plan.'"],
+ ["Forgot a red flag","Recover transparently: 'Before I finalise the plan, I need to check one important safety issue...'"],
+ ["Uncertain diagnosis","Say: 'I am considering X, but Y and Z remain possible. Because of [feature], referral/review is safer.'"],
+ ["Patient has barrier to plan","Ask: 'What would make this hard to follow?' Then adapt with access, cost, transport, privacy or support options."],
+ ["Abnormal vital sign","Repeat if appropriate, assess symptoms, explain concern, and escalate rather than ignoring it."],
+ ["Procedure anxiety","Pause, re-explain, confirm consent, offer a moment/support person, and do not proceed without consent."],
+ ["Documentation too thin","Add decision rationale, red flags checked, advice given, follow-up timeframe and handover method."]
+];
+const DRILLS = [
+ ["1","History / cultural safety","First Nations woman requests contraception initiation but is worried about privacy and family expectations.","Build rapport, reproductive history, BP/risk screen, coercion/privacy, culturally safe shared plan."],
+ ["1","History / cultural safety","Teen/young adult with impetigo-like lesions and household crowding.","Skin/infection history, contacts, hygiene, complications, cultural/access barriers, referral threshold."],
+ ["2/3","Physical assessment","Dermatology: inspect and palpate a crusted lesion on lower limb.","Consent, exposure, lesion morphology, distribution, warmth/tenderness/fluctuance, red flags, vitals."],
+ ["2/3","Physical assessment","Ear: otoscope exam for ear pain after swimming.","External ear, tragus/pinna tenderness, canal/TM technique, interpretation, escalation signs, vitals."],
+ ["2/3","Physical assessment","Abdominal pain: focused inspection and palpation.","Supine positioning, inspect, palpate tender area last, guarding/rebound risk, vitals."],
+ ["4","Differential / management","Unilateral vesicular rash with burning pain for 48 hours.","Problem representation, shingles vs alternatives, eye/neuro red flags, management and safety-net."],
+ ["4","Differential / management","Heartburn after meals with no alarm symptoms.","GORD pattern, cardiac/alarm exclusion, management, review and safety-net."],
+ ["5","Wound care","Contaminated traumatic wound with uncertain tetanus history.","Mechanism, contamination, tetanus logic, cleaning/dressing, referral threshold, documentation."],
+ ["6","IM injection","DMPA injection due today, patient unsure about last period.","Pregnancy exclusion, consent, protocol checks, site/technique, next dose advice, documentation."],
+ ["7","Documentation","UTI service encounter with negative red flags and protocol-based supply.","SOAP+ note, red flags checked, eligibility, treatment rationale, follow-up and GP notification."],
+ ["7","Documentation","MSK pain encounter with red flag back symptoms.","Document red flags, no-supply/referral rationale, safety-net, handover."]
+];
+
+/* =================== html helpers =================== */
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function ckList(group, items){
+  return items.map((txt,i)=>{
+    const id = group+"_"+i, c = getCheck(id);
+    return `<label class="ckitem ${c?'done':''}"><input type="checkbox" data-ck="${id}" ${c?'checked':''}><span>${esc(txt)}</span></label>`;
+  }).join("");
+}
+function kvTable(head1, head2, rows){
+  return `<table><thead><tr><th style="width:26%">${head1}</th><th>${head2}</th></tr></thead><tbody>` +
+    rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("") + `</tbody></table>`;
+}
+function progressFor(prefix, total){
+  const checks = store.get().checks||{};
+  const done = Object.keys(checks).filter(k=>k.startsWith(prefix)).length;
+  return Math.round(100*Math.min(done,total)/total);
+}
+
+/* page groups: prefix -> total checklist items (for dashboard progress) */
+const GROUPS = {
+  univ:{label:"Universal", total:OPENING.length+CLOSING.length},
+  s1:{label:"Station 1", total:CULTURAL.length},
+  s23:{label:"Stations 2/3", total:PHYSSEQ.length},
+  s4:{label:"Station 4", total:DDXSTRUCT.length},
+  s5:{label:"Station 5", total:WOUNDPROC.length},
+  s6:{label:"Station 6", total:IMCHECK.length},
+  rx:{label:"Decision prompt", total:RXPROMPT.length}
+};
+
+/* =================== pages =================== */
+const PAGES = [
+ {id:"dash", nav:"Dashboard", icon:"🏠", group:"Overview", title:"Dashboard", render:renderDash},
+ {id:"univ", nav:"Universal behaviours", icon:"🧭", group:"Overview", title:"Part 1 · Universal OSCE Behaviours", render:renderUniversal},
+ {id:"s1", nav:"1 · History + cultural safety", icon:"🗣️", group:"Stations", title:"Station 1 · History Taking and Cultural Safety", render:renderS1},
+ {id:"s23", nav:"2/3 · Physical assessment", icon:"🩺", group:"Stations", title:"Stations 2 & 3 · Focused Physical Assessment", render:renderS23},
+ {id:"s4", nav:"4 · Differential diagnosis", icon:"🧠", group:"Stations", title:"Station 4 · Differential Diagnosis and Management", render:renderS4},
+ {id:"s5", nav:"5 · Wound care", icon:"🩹", group:"Stations", title:"Station 5 · Wound Care Procedure", render:renderS5},
+ {id:"s6", nav:"6 · IM injection", icon:"💉", group:"Stations", title:"Station 6 · Intramuscular Injection Procedure", render:renderS6},
+ {id:"s7", nav:"7 · Documentation", icon:"📝", group:"Stations", title:"Station 7 · Documentation (SOAP+)", render:renderS7},
+ {id:"mark", nav:"Examiner checklists", icon:"✅", group:"Practice", title:"Part 8 · Examiner-Style Marking Checklists", render:renderMarking},
+ {id:"mock", nav:"Scored mock cases", icon:"🎯", group:"Practice", title:"Part 11 · Scored Mock OSCE Cases", render:renderMocks},
+ {id:"drill", nav:"Timed practice drills", icon:"⏱️", group:"Practice", title:"Part 13 · Quick Timed Practice Case Index", render:renderDrills},
+ {id:"flags", nav:"Red flags + decisions", icon:"🚩", group:"Reference", title:"Part 10 · Red/Orange Flag and Protocol Decisions", render:renderFlags},
+ {id:"mist", nav:"Mistakes + recovery", icon:"🛟", group:"Reference", title:"Part 12 · Common Mistakes and Recovery Lines", render:renderMistakes}
+];
+
+function renderDash(){
+  const checks = store.get().checks||{};
+  const totalCk = Object.values(GROUPS).reduce((a,g)=>a+g.total,0);
+  const doneCk = Object.keys(checks).length;
+  const scores = store.get().mock||{};
+  const passed = MOCKS.filter((m,i)=>{
+    const sc = scores[i]; if(!sc) return false;
+    const tot = (sc.d||[]).reduce((a,b)=>a+(b==null?0:b),0);
+    return tot>=8 && !sc.miss && (sc.d||[]).filter(x=>x!=null).length===5;
+  }).length;
+  let html = `
+  <p class="lead">Interactive companion to the <b>OSCE Integrated Preparation Guide V2 (UTS GCPP)</b>. Seven 10-minute must-pass stations. Practise aloud against the scripts, tick off behaviours, then score yourself on the mock cases. Your progress saves automatically in this browser.</p>
+  <div class="statgrid">
+    <div class="stat"><div class="n">7</div><div class="l">Must-pass stations · 10 min each</div></div>
+    <div class="stat"><div class="n">${doneCk}<span style="font-size:15px;color:var(--muted)">/${totalCk}</span></div><div class="l">Checklist items completed</div></div>
+    <div class="stat"><div class="n">${passed}<span style="font-size:15px;color:var(--muted)">/${MOCKS.length}</span></div><div class="l">Mock cases at pass level (≥8/10)</div></div>
+    <div class="stat"><div class="n">${ILLNESS.length}</div><div class="l">Illness script flashcards</div></div>
+  </div>
+  <div class="grid3">`;
+  const cards = [
+    ["s1","🗣️","Station 1","History + cultural safety — First Nations patient interview: contraception, impetigo, acne, smoking cessation."],
+    ["s23","🩺","Stations 2 & 3","Two focused physical assessments on a manikin/model, plus BP, HR and BMI/waist."],
+    ["s4","🧠","Station 4","Differential diagnosis and management — interpret a case, decide scope, safety-net."],
+    ["s5","🩹","Station 5","Wound care procedure — aseptic technique, TIME logic, referral thresholds."],
+    ["s6","💉","Station 6","IM injection — rights, landmarking, asepsis, sharps, monitoring, documentation."],
+    ["s7","📝","Station 7","Documentation — SOAP+ auditable record: travel health, OC resupply, UTI, MSK pain."]
+  ];
+  cards.forEach(c=>{ html += `<div class="stationcard" onclick="go('${c[0]}')"><div class="ic">${c[1]}</div><h4>${c[2]}</h4><p>${c[3]}</p></div>`; });
+  html += `</div>
+  <div class="card" style="margin-top:18px"><h3>📈 Checklist progress by area</h3>`;
+  for(const [pre,g] of Object.entries(GROUPS)){
+    const pct = progressFor(pre+"_", g.total);
+    html += `<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><div style="width:140px;font-size:13px;font-weight:600">${g.label}</div><div class="progresswrap" style="flex:1;margin:0"><div class="progressbar" style="width:${pct}%"></div></div><div style="width:42px;text-align:right;font-size:12.5px;color:var(--muted)">${pct}%</div></div>`;
+  }
+  html += `</div>
+  <div class="tipbox">⚕️ <b>Clinical safety:</b> this is an exam preparation aid. Always align medicines, eligibility, referral thresholds, and documentation with current UTS guidance, local scope, approved protocols, Therapeutic Guidelines, AMH, and supervisor direction.</div>`;
+  return html;
+}
+
+function renderUniversal(){
+  return `
+  <p class="lead">What examiners are repeatedly looking for, plus the universal opening and closing scripts to drill until automatic.</p>
+  <div class="card"><h3>🎯 Rubric domains</h3>${kvTable("Domain","What to demonstrate",RUBRIC)}</div>
+  <div class="grid2">
+    <div class="card"><h3>🚪 Universal opening script</h3>${ckList("univ_open",OPENING)}</div>
+    <div class="card"><h3>🤝 Universal closing script</h3>${ckList("univ_close",CLOSING)}</div>
+  </div>
+  <div class="card"><h3>🩺 Vital signs mini-script</h3>${kvTable("Measure","Technique and interpretation",VITALS)}</div>`;
+}
+
+function renderS1(){
+  let html = `
+  <p class="lead"><b>Task:</b> a 10-minute patient interview with a First Nations person. Possible topics: contraception initiation, impetigo, acne, and smoking cessation.</p>
+  <div class="grid2">
+  <div class="card"><h3>⏱ 10-minute rhythm</h3><div class="timeline">` +
+   RHYTHM.map(r=>`<div class="tl-item"><b>${r[0]}</b>${esc(r[1])}</div>`).join("") +
+  `</div><button class="iconbtn" onclick="openTimer()">⏱ Start the 10-minute timer</button></div>
+  <div class="card"><h3>🪃 Cultural safety behaviours</h3>${ckList("s1_cult",CULTURAL)}</div>
+  </div>
+  <h3 style="margin:6px 0 12px">Focused history modules + model scripts</h3>`;
+  HXMODULES.forEach((m,i)=>{
+    html += `<div class="acc" id="hx${i}">
+      <button class="acc-head" onclick="this.parentElement.classList.toggle('open')">${m.icon} ${m.name}<span class="chev">▶</span></button>
+      <div class="acc-body">
+        <h4>Opening line</h4><p style="font-style:italic">"${esc(m.open)}"</p>
+        <h4>Must ask</h4><p>${esc(m.must)}</p>
+        <div class="flagbox"><b>Safety / referral triggers:</b> ${esc(m.flags)}</div>
+        <h4>Close</h4><p>${esc(m.close)}</p>
+      </div></div>`;
+  });
+  return html;
+}
+
+function renderS23(){
+  let html = `
+  <p class="lead"><b>Task:</b> perform one focused physical assessment on a manikin/model, plus BP, HR, and BMI/waist. Stations 2 and 3 do not repeat the same case.</p>
+  <div class="card"><h3>🧼 Universal physical assessment sequence</h3>${ckList("s23_seq",PHYSSEQ)}</div>
+  <div class="tipbox">🗣 <b>Say at the end of every exam:</b> "${esc(SAYEND)}"</div>
+  <h3 style="margin:18px 0 12px">Seven examination scripts</h3>`;
+  EXAMS.forEach((e,i)=>{
+    html += `<div class="acc">
+      <button class="acc-head" onclick="this.parentElement.classList.toggle('open')">${e.icon} ${e.name}<span class="chev">▶</span></button>
+      <div class="acc-body">
+        <h4>Examiner-visible actions</h4><p>${esc(e.act)}</p>
+        <h4>Model sequence (say this aloud)</h4><p style="font-style:italic">"${esc(e.model)}"</p>
+        <div class="flagbox"><b>Escalation findings:</b> ${esc(e.esc)}</div>
+      </div></div>`;
+  });
+  return html;
+}
+
+function renderS4(){
+  let html = `
+  <p class="lead"><b>Task:</b> interpret a short case, identify likely and alternative diagnoses, decide whether prescribing/management is appropriate, and safety-net.</p>
+  <div class="card"><h3>🗣 Verbal answer structure</h3>${ckList("s4_struct",DDXSTRUCT)}</div>
+  <h3 style="margin:6px 0 4px">Illness script flashcards</h3>
+  <p class="lead" style="margin-bottom:12px">Click a card to flip between the <b>pattern</b> and the <b>differentials / red flags / management</b>. Expand below each for the full model answer.</p>
+  <div class="fcgrid">`;
+  ILLNESS.forEach((c,i)=>{
+    html += `<div>
+    <div class="fc" id="fc${i}" onclick="this.classList.toggle('flipped')">
+      <div class="fc-inner">
+        <div class="fc-face fc-front">
+          <h4>${c.icon} ${c.name}</h4>
+          <small>Pattern</small><p>${esc(c.pat)}</p>
+          <span class="hint">click to flip ↻</span>
+        </div>
+        <div class="fc-face fc-back">
+          <h4>${c.name}</h4>
+          <small>Differentials</small><p>${esc(c.ddx)}</p>
+          <small>Red / orange flags</small><p>${esc(c.flags)}</p>
+          <small>Management line</small><p>${esc(c.mgmt)}</p>
+          <span class="hint">click to flip ↻</span>
+        </div>
+      </div>
+    </div>
+    <div class="acc" style="margin-top:8px"><button class="acc-head" style="font-size:12.5px;padding:9px 13px" onclick="this.parentElement.classList.toggle('open')">📜 Model verbal answer<span class="chev">▶</span></button>
+    <div class="acc-body" style="font-style:italic;font-size:12.8px">"${esc(c.model)}"</div></div>
+    </div>`;
+  });
+  html += `</div>`;
+  return html;
+}
+
+function renderS5(){
+  return `
+  <p class="lead"><b>Task:</b> assess and manage a wound procedure scenario using aseptic technique, SAFE WOUND/TIME logic, and clear referral thresholds.</p>
+  <div class="card"><h3>🧤 Procedure script</h3>${ckList("s5_proc",WOUNDPROC)}</div>
+  <div class="tipbox">🧠 <b>TIME framework:</b> <b>T</b>issue · <b>I</b>nfection/inflammation · <b>M</b>oisture · <b>E</b>dge — state wound type and referral risk.</div>
+  <div class="card" style="margin-top:18px"><h3>🩹 Topic modifications by wound type</h3>
+  <table><thead><tr><th style="width:18%">Wound type</th><th style="width:40%">Extra assessment</th><th>Decision emphasis</th></tr></thead><tbody>` +
+  WOUNDS.map(w=>`<tr><td>${esc(w[0])}</td><td>${esc(w[1])}</td><td>${esc(w[2])}</td></tr>`).join("") +
+  `</tbody></table></div>`;
+}
+
+function renderS6(){
+  return `
+  <p class="lead"><b>Task:</b> demonstrate safe IM injection preparation, landmarking, aseptic technique, administration, monitoring, sharps disposal, and documentation.</p>
+  <div class="card"><h3>💉 Universal IM injection checklist</h3>${ckList("s6_im",IMCHECK)}</div>
+  <div class="card"><h3>🧪 Medicine-specific pre-check prompts</h3>${kvTable("Medicine / topic","Pre-check emphasis",IMMEDS)}</div>
+  <div class="flagbox">⚠️ <b>Never recap a needle.</b> Activate the safety device if present and dispose immediately into the sharps container.</div>`;
+}
+
+function renderS7(){
+  const notes = store.get().soap||{};
+  const fields = [["S","Subjective — concern, onset, severity, history, meds/allergies, social/cultural factors"],
+                  ["O","Objective — vitals, exam findings, tests, red flags checked + relevant negatives"],
+                  ["A","Assessment — working diagnosis, differentials, severity, scope/eligibility, rationale"],
+                  ["P","Plan — treatment, counselling, referral/handover, follow-up, safety-net, GP record"]];
+  let html = `
+  <p class="lead"><b>Task:</b> produce a clear, auditable clinical record. Possible topics: travel health, oral contraceptive resupply, UTI, and MSK pain.</p>
+  <div class="card"><h3>📋 SOAP+ documentation template</h3>${kvTable("Section","What to include",SOAP)}</div>
+  <div class="card"><h3>✍️ Practice note builder <span class="badge b-teal">autosaves</span></h3>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:10px">Draft a note for any scenario. It saves in your browser — use <b>Copy note</b> to paste it elsewhere.</p>`;
+  fields.forEach(f=>{
+    html += `<h4>${f[0]}</h4><p style="font-size:12px;color:var(--muted);margin-bottom:4px">${f[1]}</p><textarea class="soap" data-soap="${f[0]}" placeholder="${f[0]}: ...">${esc(notes[f[0]]||"")}</textarea>`;
+  });
+  html += `<div style="margin-top:12px;display:flex;gap:8px"><button class="iconbtn" onclick="copySoap(this)">📋 Copy note</button><button class="iconbtn" onclick="clearSoap()">🗑 Clear</button></div></div>
+  <div class="card"><h3>🗂 Topic documentation prompts</h3>${kvTable("Topic","Must document",DOCTOPICS)}</div>
+  <h3 style="margin:6px 0 12px">Completed documentation exemplars</h3>`;
+  DOCEXAMPLES.forEach(d=>{
+    html += `<div class="acc"><button class="acc-head" onclick="this.parentElement.classList.toggle('open')">📄 ${d[0]}<span class="chev">▶</span></button>
+    <div class="acc-body"><p>${esc(d[1]).replace(/([SOAP]):/g,"<b style='color:var(--accent)'>$1:</b>")}</p></div></div>`;
+  });
+  return html;
+}
+
+function renderMarking(){
+  let html = `<p class="lead">Use these after every timed practice attempt. A pass-level performance should show <b>safe structure</b>, not just topic knowledge.</p>`;
+  MARKING.forEach(m=>{
+    html += `<div class="card"><h3><span class="badge b-blue">${m[0]}</span> ${m[1]}</h3>
+    <div class="grid2">
+      <div><h4 style="color:var(--green)">✔ Pass-level behaviours</h4><p style="font-size:13.5px">${esc(m[2])}</p></div>
+      <div><h4 style="color:var(--red)">✘ Common fail points</h4><p style="font-size:13.5px">${esc(m[3])}</p></div>
+    </div></div>`;
+  });
+  return html;
+}
+
+function renderMocks(){
+  let html = `<p class="lead">Score yourself: <span class="badge b-red">0 absent/unsafe</span> <span class="badge b-amber">1 partial</span> <span class="badge b-green">2 competent</span> across five domains. <b>Pass target: 8/10</b> — and any serious safety miss is a fail even if the total score is high. Scores save automatically.</p>`;
+  const saved = store.get().mock||{};
+  MOCKS.forEach((m,i)=>{
+    const sc = saved[i]||{d:[null,null,null,null,null],miss:false};
+    html += `<div class="card" id="mock${i}"><h3>🎯 ${esc(m.t)}</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">${esc(m.p)}</p>`;
+    DOMAINS.forEach((d,j)=>{
+      html += `<div class="domain"><span style="font-size:13.5px">${d}</span><div class="seg">` +
+        [0,1,2].map(v=>`<button class="${sc.d[j]===v?'sel'+v:''}" onclick="setScore(${i},${j},${v})">${v}</button>`).join("") +
+      `</div></div>`;
+    });
+    html += `<label class="safetymiss"><input type="checkbox" ${sc.miss?'checked':''} onchange="setMiss(${i},this.checked)"> Serious safety miss occurred (automatic fail)</label>
+    <div id="verdict${i}">${verdictHTML(sc)}</div></div>`;
+  });
+  return html;
+}
+function verdictHTML(sc){
+  const answered = sc.d.filter(x=>x!=null).length;
+  const tot = sc.d.reduce((a,b)=>a+(b==null?0:b),0);
+  if(answered===0) return `<div class="verdict" style="background:var(--bg);color:var(--muted)">Not yet scored</div>`;
+  let cls, label;
+  if(sc.miss){ cls="background:var(--red-soft);color:var(--red)"; label="FAIL — serious safety miss"; }
+  else if(answered<5){ cls="background:var(--bg);color:var(--muted)"; label=`In progress — ${tot} so far (${answered}/5 domains)`; }
+  else if(tot>=8){ cls="background:var(--green-soft);color:var(--green)"; label=`PASS LEVEL — ${tot}/10`; }
+  else { cls="background:var(--amber-soft);color:var(--amber)"; label=`BELOW TARGET — ${tot}/10 (target 8/10)`; }
+  return `<div class="verdict" style="${cls}">${label}</div>`;
+}
+window.setScore = (i,j,v)=>{
+  store.patch(s=>{ s.mock=s.mock||{}; s.mock[i]=s.mock[i]||{d:[null,null,null,null,null],miss:false}; s.mock[i].d[j] = (s.mock[i].d[j]===v? null : v); });
+  rerenderMock(i);
+};
+window.setMiss = (i,v)=>{ store.patch(s=>{ s.mock=s.mock||{}; s.mock[i]=s.mock[i]||{d:[null,null,null,null,null],miss:false}; s.mock[i].miss=v; }); rerenderMock(i); };
+function rerenderMock(i){
+  const sc = (store.get().mock||{})[i]||{d:[null,null,null,null,null],miss:false};
+  const card = document.getElementById("mock"+i);
+  card.querySelectorAll(".seg").forEach((seg,j)=>{
+    seg.querySelectorAll("button").forEach((b,v)=>{ b.className = sc.d[j]===v ? 'sel'+v : ''; });
+  });
+  document.getElementById("verdict"+i).innerHTML = verdictHTML(sc);
+}
+
+function renderDrills(){
+  let html = `<p class="lead">Use these as 10-minute drills. After each case, mark yourself on: structure, safety, technique/reasoning, communication, documentation.</p>
+  <div class="card"><table><thead><tr><th style="width:64px">Station</th><th style="width:34%">Prompt</th><th>Marking emphasis</th><th style="width:90px"></th></tr></thead><tbody>`;
+  DRILLS.forEach(d=>{
+    html += `<tr><td><span class="badge b-blue">${d[0]}</span><div style="font-size:11px;color:var(--muted);font-weight:400;margin-top:3px">${d[1]}</div></td>
+    <td>${esc(d[2])}</td><td style="color:var(--muted)">${esc(d[3])}</td>
+    <td><button class="iconbtn" style="padding:6px 10px;font-size:12px" onclick="openTimer(true)">⏱ 10:00</button></td></tr>`;
+  });
+  html += `</tbody></table></div>`;
+  return html;
+}
+
+function renderFlags(){
+  let html = `<p class="lead">Decision levels for every station, plus the seven-question medication/procedure decision prompt.</p>
+  <div class="card"><h3>🚦 Decision levels</h3><table><thead><tr><th style="width:26%">Decision level</th><th>Use when</th></tr></thead><tbody>`;
+  DECISIONS.forEach(d=>{ html += `<tr><td><span class="badge ${d[2]}">${esc(d[0])}</span></td><td>${esc(d[1])}</td></tr>`; });
+  html += `</tbody></table></div>
+  <div class="card"><h3>🧾 Medication / procedure decision prompt</h3>${ckList("rx_prompt",RXPROMPT)}</div>`;
+  return html;
+}
+
+function renderMistakes(){
+  return `<p class="lead">If something goes wrong mid-station, recover out loud — examiners reward safe insight more than perfection.</p>
+  <div class="card">${kvTable("Risk","Recovery line / action",MISTAKES)}</div>`;
+}
+
+/* =================== router + nav =================== */
+let current = "dash";
+function go(id){
+  current = id;
+  const p = PAGES.find(p=>p.id===id);
+  document.getElementById("pagetitle").textContent = p.title;
+  document.getElementById("content").innerHTML = p.render();
+  buildNav();
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo({top:0});
+  location.hash = id;
+}
+window.go = go;
+function buildNav(){
+  let html = `<div class="brand"><div class="logo">⚕️</div><h1>OSCE Prep<small>UTS GCPP · Workbook V2</small></h1></div>`;
+  let lastGroup = "";
+  PAGES.forEach(p=>{
+    if(p.group!==lastGroup){ html += `<div class="navgroup">${p.group}</div>`; lastGroup=p.group; }
+    html += `<button class="navlink ${p.id===current?'active':''}" onclick="go('${p.id}')"><span class="ic">${p.icon}</span>${p.nav}</button>`;
+  });
+  document.getElementById("sidebar").innerHTML = html;
+}
+
+/* =================== events =================== */
+document.addEventListener("change", e=>{
+  if(e.target.matches("[data-ck]")){
+    setCheck(e.target.dataset.ck, e.target.checked);
+    e.target.closest(".ckitem").classList.toggle("done", e.target.checked);
+  }
+  if(e.target.matches("[data-soap]")){
+    store.patch(s=>{ s.soap=s.soap||{}; s.soap[e.target.dataset.soap]=e.target.value; });
+  }
+});
+document.addEventListener("input", e=>{
+  if(e.target.matches("[data-soap]")){
+    store.patch(s=>{ s.soap=s.soap||{}; s.soap[e.target.dataset.soap]=e.target.value; });
+  }
+});
+window.copySoap = (btn)=>{
+  const n = store.get().soap||{};
+  const txt = ["S","O","A","P"].map(k=>`${k}: ${n[k]||""}`).join("\n");
+  navigator.clipboard.writeText(txt).then(()=>{ btn.textContent="✅ Copied"; setTimeout(()=>btn.textContent="📋 Copy note",1500); });
+};
+window.clearSoap = ()=>{ store.patch(s=>{ delete s.soap; }); go("s7"); };
+document.getElementById("resetbtn").onclick = ()=>{
+  if(confirm("Reset ALL saved progress (checklists, mock scores, notes)?")){ localStorage.removeItem("osceV2"); go(current); }
+};
+document.getElementById("themebtn").onclick = ()=>{
+  const t = document.documentElement.dataset.theme==="dark" ? "" : "dark";
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem("osceTheme", t);
+};
+if(localStorage.getItem("osceTheme")==="dark") document.documentElement.dataset.theme="dark";
+
+/* =================== timer =================== */
+let tLeft = 600, tInt = null;
+const PHASES = [[540,"Phase 1 · Open, consent, privacy, safety (0–1 min)"],[420,"Phase 2 · Patient's story — ICE + what matters (1–3 min)"],[180,"Phase 3 · Focused history, red flags, meds screen (3–7 min)"],[120,"Phase 4 · Vitals / measurements + barriers (7–8 min)"],[0,"Phase 5 · Summarise, teach-back, safety-net, document (8–10 min)"]];
+function fmt(s){ return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+function tick(){
+  tLeft--;
+  if(tLeft<=0){ tLeft=0; clearInterval(tInt); tInt=null; document.getElementById("timerstart").textContent="Start"; document.getElementById("timerphase").textContent="⏰ Time! Stop and reflect."; beep(3); }
+  paintTimer();
+}
+function paintTimer(){
+  const d = document.getElementById("timerdisplay");
+  d.textContent = fmt(tLeft);
+  document.getElementById("fabtime").textContent = fmt(tLeft);
+  d.classList.toggle("timerwarn", tLeft<=120 && tLeft>0);
+  if(tLeft>0){
+    const ph = PHASES.find(p=>tLeft>p[0]) || PHASES[PHASES.length-1];
+    if(tInt) document.getElementById("timerphase").textContent = ph[1];
+  }
+}
+function beep(n){
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    for(let i=0;i<n;i++){
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.frequency.value=880; g.gain.setValueAtTime(.25,ctx.currentTime+i*.35);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.35+.28);
+      o.start(ctx.currentTime+i*.35); o.stop(ctx.currentTime+i*.35+.3);
+    }
+  }catch(e){}
+}
+document.getElementById("timerstart").onclick = function(){
+  if(tInt){ clearInterval(tInt); tInt=null; this.textContent="Resume"; document.getElementById("timerphase").textContent="Paused"; }
+  else{ if(tLeft<=0) tLeft=600; tInt=setInterval(tick,1000); this.textContent="Pause"; paintTimer(); }
+};
+document.getElementById("timerreset").onclick = ()=>{
+  clearInterval(tInt); tInt=null; tLeft=600;
+  document.getElementById("timerstart").textContent="Start";
+  document.getElementById("timerphase").textContent="Ready — press Start";
+  paintTimer();
+};
+document.getElementById("timerfab").onclick = ()=>{ document.getElementById("timerpanel").classList.toggle("open"); };
+window.openTimer = (autostart)=>{
+  document.getElementById("timerpanel").classList.add("open");
+  if(autostart && !tInt){ tLeft=600; document.getElementById("timerstart").click(); }
+  window.scrollTo({top:document.body.scrollHeight});
+};
+
+/* =================== boot =================== */
+const startPage = (location.hash||"#dash").slice(1);
+go(PAGES.some(p=>p.id===startPage) ? startPage : "dash");
+</script>
+</body>
+</html>
